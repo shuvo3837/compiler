@@ -1,4 +1,4 @@
-# Render Blueprint for the UniCompiler backend (zero-cost setup, docs/ZERO_COST_DEPLOYMENT.md).
+# Render Blueprint for the CodeCompileX backend (zero-cost setup, docs/ZERO_COST_DEPLOYMENT.md).
 # plan: free is required: Render's default plan for a new web service is a paid one.
 # Production settings (EXECUTION_PROVIDER=browser, toolchain paths, timeouts) are
 # set in backend/Dockerfile; only the frontend address has to be supplied here.

@@ -1,6 +1,6 @@
 # Zero-cost deployment: browser execution
 
-This guide describes how UniCompiler runs online for $0: the frontend on Vercel's Hobby plan, the backend on Render's free web service, and **programs executed in the visitor's own browser**. It covers how execution works, the settings, measured performance on a free-tier CPU, the test results and every known limitation.
+This guide describes how CodeCompileX runs online for $0: the frontend on Vercel's Hobby plan, the backend on Render's free web service, and **programs executed in the visitor's own browser**. It covers how execution works, the settings, measured performance on a free-tier CPU, the test results and every known limitation.
 
 > Status: implemented and tested locally (December 2026). Nothing has been deployed and no hosting account has been created. Before signing up, check the current free-plan terms of each service; they can change.
 
@@ -60,7 +60,7 @@ The three parts stay separate: `frontend/` (React; runs programs in the browser)
 
 ### C and C++ (`wasiWorker.js`, `wasiRuntime.js`)
 
-A small WASI preview-1 implementation written for UniCompiler (no third-party runtime): stdin from the Input tab, stdout and stderr, arguments, clocks, random numbers and exit codes. File-system, socket and other calls return an error. Traps are described in plain words: division by zero, invalid memory access, stack overflow, `abort()`, uncaught C++ exception.
+A small WASI preview-1 implementation written for CodeCompileX (no third-party runtime): stdin from the Input tab, stdout and stderr, arguments, clocks, random numbers and exit codes. File-system, socket and other calls return an error. Traps are described in plain words: division by zero, invalid memory access, stack overflow, `abort()`, uncaught C++ exception.
 
 ### Java (`frontend/public/java-worker.js`)
 
@@ -76,7 +76,7 @@ The IDE shows "Built with CheerpJ" with every Java result (Compiler Logs tab).
 | Backend | Render free web service | $0 | 512 MB RAM and a small CPU share (0.1 CPU). The service sleeps after 15 minutes without traffic; the next request waits while it starts again. Free instance hours per month are limited (750 at the time of writing, enough for one service running all month). Choose the **Free** instance type; do not add a payment method. |
 | C/C++ runtime | Own code + wasi-sdk (Apache-2.0 with LLVM exception) | $0 | None. |
 | Java runtime | CheerpJ Community licence | $0 | Free for personal, educational and non-commercial use. A commercial or institutional deployment may need a paid licence: read CheerpJ's licensing page before going public. Keep the "Built with CheerpJ" credit. |
-| Database | none | $0 | UniCompiler stores nothing; no database is needed. |
+| Database | none | $0 | CodeCompileX stores nothing; no database is needed. |
 
 No paid API, API key, trial or credit card is required. Execution uses the visitor's CPU, so execution cost does not grow with the number of users.
 

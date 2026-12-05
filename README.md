@@ -1,4 +1,4 @@
-# UniCompiler
+# CodeCompileX
 
 A browser-based C, C++ and Java coding environment. Write code, click **Run code**, and see the output. You can also click **Show all compiler steps** to see six compiler-analysis stages built from real compiler output.
 
@@ -74,7 +74,7 @@ A version number means the daemon is running. An error mentioning `dockerDesktop
 
 ### 3. Install dependencies, configure, and build the compiler image
 
-From the project root (`UniCompiler\`):
+From the project root (`CodeCompileX\`):
 
 ```powershell
 cd backend
@@ -107,7 +107,7 @@ cd backend
 npm start
 ```
 
-Wait for `UniCompiler backend listening at http://127.0.0.1:3001`.
+Wait for `CodeCompileX backend listening at http://127.0.0.1:3001`.
 
 **Terminal 2: frontend**
 

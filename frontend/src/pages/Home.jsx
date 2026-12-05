@@ -10,7 +10,7 @@ export default function Home() {
         <div className="hero-copy">
           <span className="eyebrow"><span /> Online compiler workspace</span>
           <h1>Write, compile, and understand your code.</h1>
-          <p>UniCompiler combines a polished multi-language IDE with transparent compiler-phase visualization for C, C++, and Java.</p>
+          <p>CodeCompileX combines a polished multi-language IDE with transparent compiler-phase visualization for C, C++, and Java.</p>
           <div className="hero-actions">
             <Link className="button button-primary" to="/compiler">Start coding <ArrowRight size={17} /></Link>
             <Link className="button button-secondary" to="/documentation">View documentation</Link>
@@ -18,8 +18,8 @@ export default function Home() {
         </div>
         <div className="hero-preview">
           <div className="window-bar"><div><i /><i /><i /></div><span>main.cpp</span></div>
-          <div className="code-preview"><code><b>1</b> #include <span className="pink">&lt;iostream&gt;</span></code><code><b>2</b></code><code><b>3</b> <span className="purple">int</span> <span className="blue">main</span>() {'{'}</code><code><b>4</b>   std::cout &lt;&lt; <span className="green">"Hello, UniCompiler!"</span>;</code><code><b>5</b>   <span className="purple">return</span> <span className="orange">0</span>;</code><code><b>6</b> {'}'}</code></div>
-          <div className="preview-output"><span>OUTPUT</span><p>Hello, UniCompiler!</p></div>
+          <div className="code-preview"><code><b>1</b> #include <span className="pink">&lt;iostream&gt;</span></code><code><b>2</b></code><code><b>3</b> <span className="purple">int</span> <span className="blue">main</span>() {'{'}</code><code><b>4</b>   std::cout &lt;&lt; <span className="green">"Hello, CodeCompileX!"</span>;</code><code><b>5</b>   <span className="purple">return</span> <span className="orange">0</span>;</code><code><b>6</b> {'}'}</code></div>
+          <div className="preview-output"><span>OUTPUT</span><p>Hello, CodeCompileX!</p></div>
         </div>
       </section>
 
@@ -51,7 +51,7 @@ export default function Home() {
 
       <section className="cta-section">
         <div><span className="eyebrow"><FileCode2 size={15} /> Open workspace</span><h2>From source code to compiler insight.</h2></div>
-        <Link className="button button-primary" to="/compiler">Launch UniCompiler <ArrowRight size={17} /></Link>
+        <Link className="button button-primary" to="/compiler">Launch CodeCompileX <ArrowRight size={17} /></Link>
       </section>
     </>
   )

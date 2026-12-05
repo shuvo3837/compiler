@@ -1,4 +1,4 @@
-# UniCompiler backend
+# CodeCompileX backend
 
 The backend exposes the JSON contract used by `frontend/src/services/api.js`. It detects languages from the submitted filename extension; a request's optional `language` property is ignored. C (`.c`), C++ (`.cpp`, `.cc`), and Java (`.java`) are supported.
 

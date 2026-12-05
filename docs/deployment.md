@@ -6,7 +6,7 @@
 Browser ──> https://<your-project>.vercel.app      (frontend on Vercel, static files)
    │
    └── API calls ──> https://api.<your-domain>      (Caddy, HTTPS)
-                        └── http://127.0.0.1:3001   (UniCompiler backend, Node.js)
+                        └── http://127.0.0.1:3001   (CodeCompileX backend, Node.js)
                                └── docker run ──> unicompiler-toolchain:local
 ```
 
@@ -43,7 +43,7 @@ The Vercel project is also connected to the GitHub repository, so every push sta
 
 ## 2. Backend on a Linux server
 
-Tested target: Ubuntu 24.04 LTS, 2 vCPU / 4 GB RAM or more. Use a server dedicated to UniCompiler. **Anyone who can open the website can run code on it.**
+Tested target: Ubuntu 24.04 LTS, 2 vCPU / 4 GB RAM or more. Use a server dedicated to CodeCompileX. **Anyone who can open the website can run code on it.**
 
 ### Install Docker, Node.js 22 and Caddy
 
@@ -87,7 +87,7 @@ EOF
 ```bash
 sudo tee /etc/systemd/system/unicompiler.service > /dev/null <<'EOF'
 [Unit]
-Description=UniCompiler backend
+Description=CodeCompileX backend
 After=network-online.target docker.service
 Requires=docker.service
 

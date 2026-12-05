@@ -1,4 +1,4 @@
-# Production image for the UniCompiler backend, built by the hosting service
+# Production image for the CodeCompileX backend, built by the hosting service
 # (Render, Railway, ...) from backend/. No local Docker is involved.
 #
 # The compilers are installed here because the six-stage analysis needs real

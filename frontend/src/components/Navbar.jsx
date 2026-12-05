@@ -13,9 +13,9 @@ export default function Navbar() {
   ]
   return (
     <header className="navbar">
-      <Link className="brand" to="/" aria-label="UniCompiler home">
+      <Link className="brand" to="/" aria-label="CodeCompileX home">
         <span className="brand-mark"><Code2 size={20} /></span>
-        <span>UniCompiler</span>
+        <span>CodeCompileX</span>
       </Link>
       <nav className={menuOpen ? 'mobile-open' : ''} aria-label="Primary navigation">
         {links.map(([to, label]) => (

@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="page-heading">
         <span>404 · Page not found</span>
         <h1>That page does not exist.</h1>
-        <p>Use the navigation above or return to the UniCompiler homepage.</p>
+        <p>Use the navigation above or return to the CodeCompileX homepage.</p>
       </div>
       <Link className="button button-primary" to="/">Back to home</Link>
     </div>

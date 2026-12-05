@@ -1,4 +1,4 @@
-# UniCompiler frontend
+# CodeCompileX frontend
 
 React 18 + Vite 6 + Monaco Editor + React Router 7.
 

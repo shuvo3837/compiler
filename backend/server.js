@@ -91,7 +91,7 @@ export async function startServer() {
         : error)
     })
     listener.once('listening', () => {
-      console.log(`UniCompiler backend listening at http://${environment.host}:${environment.port}`)
+      console.log(`CodeCompileX backend listening at http://${environment.host}:${environment.port}`)
       logConfiguration()
       resolve(listener)
     })
@@ -111,7 +111,7 @@ if (invokedPath && fileURLToPath(import.meta.url) === path.resolve(invokedPath))
     process.once('SIGTERM', () => shutdown('SIGTERM'))
     process.once('SIGINT', () => shutdown('SIGINT'))
   }).catch((error) => {
-    console.error('Unable to start UniCompiler backend:', error.message)
+    console.error('Unable to start CodeCompileX backend:', error.message)
     process.exit(1)
   })
   process.on('unhandledRejection', (reason) => {

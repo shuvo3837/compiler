@@ -1,4 +1,4 @@
-# UniCompiler local setup check (Windows PowerShell 5.1+ / PowerShell 7).
+# CodeCompileX local setup check (Windows PowerShell 5.1+ / PowerShell 7).
 # Local development only (not used by the online deployment). Read-only: reports what is installed and running; changes nothing.
 # Usage from the project root:
 #   powershell -ExecutionPolicy Bypass -File scripts\check-setup.ps1

@@ -1,8 +1,8 @@
-# UniCompiler cloud deployment guide
+# CodeCompileX cloud deployment guide
 
 > **Zero-cost alternative:** this guide uses Railway and Judge0, which are not free. For a $0 setup (Vercel Hobby + Render free, programs run in the visitor's browser), see [ZERO_COST_DEPLOYMENT.md](ZERO_COST_DEPLOYMENT.md). The production `Dockerfile` now defaults to `EXECUTION_PROVIDER=browser`; for this guide set `EXECUTION_PROVIDER=judge0` in the Railway variables.
 
-This guide puts UniCompiler online so that it keeps working when your own computer is switched off. It uses three hosted services:
+This guide puts CodeCompileX online so that it keeps working when your own computer is switched off. It uses three hosted services:
 
 ```text
 Browser
@@ -163,7 +163,7 @@ Service → **Settings → Networking → Generate Domain**. Railway normally de
 In **Deployments → View logs** you should see:
 
 ```text
-UniCompiler backend listening at http://0.0.0.0:<port>
+CodeCompileX backend listening at http://0.0.0.0:<port>
 Mode: production; toolchain: native; execution: judge0
 Allowed browser origins: https://unicompiler-beta.vercel.app
 Workspaces: /tmp/unicompiler-workspaces
