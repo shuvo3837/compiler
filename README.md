@@ -2,6 +2,15 @@
 
 A browser-based C, C++ and Java coding environment. Write code, click **Run code**, and see the output. You can also click **Show all compiler steps** to see six compiler-analysis stages built from real compiler output.
 
+## Live demo
+
+**Try it here: https://codecompilex-app.vercel.app**
+
+No sign-up or installation is needed. Open the link, choose C, C++ or Java, and click **Run code**.
+
+- The backend runs on a free server that sleeps after 15 minutes without visitors. The first request after a quiet period can take about a minute; later ones are fast.
+- Programs run in your own browser (C/C++ as WebAssembly, Java on CheerpJ). Java needs a few extra seconds the first time.
+
 | Folder | Contents |
 |---|---|
 | `frontend/` | React + Vite + Monaco UI ([frontend/README.md](frontend/README.md)) |
@@ -16,7 +25,7 @@ There is intentionally no root `package.json`: the frontend and backend each hav
 
 ## How it fits together
 
-**Online, zero cost (planned production):** no part of it runs on your PC, and programs run in the visitor's browser. See [docs/ZERO_COST_DEPLOYMENT.md](docs/ZERO_COST_DEPLOYMENT.md).
+**Online, zero cost (the [live site](https://codecompilex-app.vercel.app)):** no part of it runs on your PC, and programs run in the visitor's browser. See [docs/ZERO_COST_DEPLOYMENT.md](docs/ZERO_COST_DEPLOYMENT.md).
 
 ```text
 Browser ──> Vercel Hobby (frontend/, static site)
