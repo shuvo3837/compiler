@@ -284,6 +284,21 @@ test('compiler-step results describe available and unavailable toolchain phases'
     if (phase.status === 'completed') assert.ok(phase.tool)
     if (phase.outputFile) assert.ok(phase.outputFile.downloadUrl)
   }
+  // With the full toolchain every stage completes, and every artifact can be downloaded
+  // (local workspaces sit in backend/.workspaces, a dot-folder).
+  if (health.compilerAvailability.clang) {
+    assert.deepEqual(body.phases.map((phase) => phase.status), Array(6).fill('completed'))
+  }
+  const urls = body.phases.flatMap((phase) => [...(phase.outputs || []), ...(phase.artifacts || [])])
+    .map((item) => item.downloadUrl).filter(Boolean)
+  assert.ok(urls.length > 0)
+  for (const url of urls) {
+    const download = await fetch(`${baseUrl}${url}`)
+    assert.equal(download.status, 200, url)
+    assert.ok((await download.arrayBuffer()).byteLength > 0, url)
+  }
+  const missing = await fetch(`${baseUrl}/api/artifacts/${'0'.repeat(64)}`)
+  assert.equal(missing.status, 404)
 })
 
 test('C and C++ analysis use their matching compiler and Clang frontend adapters', async (t) => {

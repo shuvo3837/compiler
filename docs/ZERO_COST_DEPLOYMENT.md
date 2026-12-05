@@ -116,7 +116,7 @@ No secret is needed in browser mode.
 
 These steps were **not** carried out. They are for when you decide to deploy.
 
-1. **Render** (backend): New → Web Service → connect the repository. Root directory `backend`, runtime **Docker** (it builds `backend/Dockerfile`), instance type **Free**. Health check path `/api/health/live`. Environment: `FRONTEND_URL=https://<your-project>.vercel.app`. The first build downloads wasi-sdk and the JDK and takes several minutes; the image is about 1.8 GB.
+1. **Render** (backend): the repository contains a Blueprint, `render.yaml` (Docker, root directory `backend`, plan `free`, region Singapore, health check `/api/health/live`). In Render: New → Blueprint → connect the repository; Render asks for `FRONTEND_URL`. Check that the plan shown is **Free** before applying (Render's default for new web services is a paid plan; the Blueprint sets `free`). Without the Blueprint: New → Web Service → connect the repository. Root directory `backend`, runtime **Docker** (it builds `backend/Dockerfile`), instance type **Free**. Health check path `/api/health/live`. Environment: `FRONTEND_URL=https://<your-project>.vercel.app`. The first build downloads wasi-sdk and the JDK and takes several minutes; the image is about 1.8 GB.
 2. Check the backend: `https://<service>.onrender.com/api/health` must show `"executionProvider":"browser"` and `"executionConfigured":true`. The first request after sleeping takes longer.
 3. **Vercel** (frontend): import the repository, root directory `frontend`, framework Vite, environment variable `VITE_API_BASE_URL=https://<service>.onrender.com`, deploy.
 4. If the Vercel URL differs from `FRONTEND_URL`, update `FRONTEND_URL` on Render (or add the URL to `CORS_ORIGINS`).

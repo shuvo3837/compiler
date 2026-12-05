@@ -1,0 +1,22 @@
+# Render Blueprint for the UniCompiler backend (zero-cost setup, docs/ZERO_COST_DEPLOYMENT.md).
+# plan: free is required: Render's default plan for a new web service is a paid one.
+# Production settings (EXECUTION_PROVIDER=browser, toolchain paths, timeouts) are
+# set in backend/Dockerfile; only the frontend address has to be supplied here.
+services:
+  - type: web
+    name: unicompiler-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health/live
+    autoDeployTrigger: commit
+    envVars:
+      # The deployed Vercel site, e.g. https://unicompiler.vercel.app (no trailing slash).
+      - key: FRONTEND_URL
+        sync: false
+      - key: EXECUTION_PROVIDER
+        value: browser
