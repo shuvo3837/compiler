@@ -133,7 +133,7 @@ Service → **Variables** → **New Variable** (or **Raw Editor**). Required:
 
 | Variable | Value |
 |---|---|
-| `FRONTEND_URL` | `https://unicompiler-beta.vercel.app` (your Vercel URL, no trailing slash) |
+| `FRONTEND_URL` | `https://codecompilex-app.vercel.app` (your Vercel URL, no trailing slash) |
 | `JUDGE0_API_URL` | e.g. `https://judge0-ce.p.rapidapi.com` |
 | `JUDGE0_API_KEY` | your Judge0 key (secret) |
 
@@ -165,7 +165,7 @@ In **Deployments → View logs** you should see:
 ```text
 CodeCompileX backend listening at http://0.0.0.0:<port>
 Mode: production; toolchain: native; execution: judge0
-Allowed browser origins: https://unicompiler-beta.vercel.app
+Allowed browser origins: https://codecompilex-app.vercel.app
 Workspaces: /tmp/unicompiler-workspaces
 Judge0: https://judge0-ce.p.rapidapi.com; key set
 ```
@@ -242,7 +242,7 @@ Each check uses one `/languages` request and is cached for 10 minutes. If someth
 ### 6.3 CORS
 
 ```powershell
-curl.exe -s -o NUL -w "%{http_code}`n" -X OPTIONS "$api/api/run" -H "Origin: https://unicompiler-beta.vercel.app" -H "Access-Control-Request-Method: POST"   # 204
+curl.exe -s -o NUL -w "%{http_code}`n" -X OPTIONS "$api/api/run" -H "Origin: https://codecompilex-app.vercel.app" -H "Access-Control-Request-Method: POST"   # 204
 curl.exe -s -o NUL -w "%{http_code}`n" "$api/api/health/live" -H "Origin: https://example.com"                                                             # 403
 ```
 

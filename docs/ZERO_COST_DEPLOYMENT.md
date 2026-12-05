@@ -88,7 +88,7 @@ No paid API, API key, trial or credit card is required. Execution uses the visit
 
 | Variable | Dockerfile value | Meaning |
 |---|---|---|
-| `FRONTEND_URL` | (none: set it) | The Vercel site, e.g. `https://unicompiler.vercel.app`. Only this origin (and `CORS_ORIGINS`) may call the API. |
+| `FRONTEND_URL` | (none: set it) | The Vercel site, e.g. `https://codecompilex-app.vercel.app`. Only this origin (and `CORS_ORIGINS`) may call the API. |
 | `CORS_ORIGINS` | (empty) | Extra allowed origins, comma-separated. |
 | `EXECUTION_PROVIDER` | `browser` | See [Architecture](#1-architecture). |
 | `TOOLCHAIN_MODE` | `native` | Compilers installed in the image, run as an unprivileged user (uid 10001). |
@@ -110,7 +110,7 @@ No secret is needed in browser mode.
 
 | Variable | Value |
 |---|---|
-| `VITE_API_BASE_URL` | The Render URL, e.g. `https://unicompiler-api.onrender.com` (no trailing slash). |
+| `VITE_API_BASE_URL` | The Render URL, e.g. `https://codecompilex-api.onrender.com` (no trailing slash). |
 
 ## 5. Deploying later (step by step)
 

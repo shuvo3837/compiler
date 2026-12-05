@@ -4,7 +4,7 @@
 # set in backend/Dockerfile; only the frontend address has to be supplied here.
 services:
   - type: web
-    name: unicompiler-api
+    name: codecompilex-api
     runtime: docker
     plan: free
     region: singapore
@@ -15,7 +15,7 @@ services:
     healthCheckPath: /api/health/live
     autoDeployTrigger: commit
     envVars:
-      # The deployed Vercel site, e.g. https://unicompiler.vercel.app (no trailing slash).
+      # The deployed Vercel site, e.g. https://codecompilex-app.vercel.app (no trailing slash).
       - key: FRONTEND_URL
         sync: false
       - key: EXECUTION_PROVIDER
