@@ -1,0 +1,23 @@
+# Secrets and local environment files (every app folder)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Platform link folders
+.vercel/
+.railway/
+
+# Generated compiler output and temporary workspaces
+compiler-outputs/*
+!compiler-outputs/.gitkeep
+**/.workspaces/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

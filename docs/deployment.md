@@ -1,4 +1,6 @@
-# Deploying UniCompiler (Vercel frontend + self-hosted backend)
+# Alternative: Vercel frontend + self-hosted backend on a VPS
+
+> **The recommended deployment is [CLOUD_DEPLOYMENT_GUIDE.md](CLOUD_DEPLOYMENT_GUIDE.md)** (Vercel + Railway + Judge0), which needs no server of your own. This page describes an older alternative: running the backend in local Docker mode on a Linux VPS that you administer. In that setup, user programs run in Docker containers on your server, so read the security notes in [backend/README.md](../backend/README.md#security-model-and-limitations) first. Where this page says `VITE_API_URL`, `VITE_API_BASE_URL` is now preferred; both are read.
 
 ```text
 Browser ──> https://<your-project>.vercel.app      (frontend on Vercel, static files)

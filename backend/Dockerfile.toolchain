@@ -1,3 +1,16 @@
+# Local development toolchain image (TOOLCHAIN_MODE=docker). The backend starts a
+# container of this image for every compiler command.
+#
+# Stage 1: wasi-sdk (Clang -> WebAssembly) for EXECUTION_PROVIDER=browser builds.
+FROM debian:bookworm-slim AS wasi-sdk
+ARG WASI_SDK_VERSION=33
+ARG WASI_SDK_SHA256=0ba8b5bfaeb2adf3f29bab5841d76cf5318ab8e1642ea195f88baba1abd47bce
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+COPY docker/install-wasi-sdk.sh /tmp/install-wasi-sdk.sh
+RUN sh /tmp/install-wasi-sdk.sh "$WASI_SDK_VERSION" "$WASI_SDK_SHA256" /opt/wasi-sdk
+
 FROM debian:bookworm-slim
 
 RUN apt-get update \
@@ -12,6 +25,8 @@ RUN apt-get update \
     && useradd --system --uid 10001 --gid compiler --home-dir /nonexistent \
         --shell /usr/sbin/nologin compiler \
     && install -d --owner=compiler --group=compiler /workspace
+
+COPY --from=wasi-sdk /opt/wasi-sdk /opt/wasi-sdk
 
 ENV LANG=C.UTF-8
 WORKDIR /workspace

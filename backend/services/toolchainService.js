@@ -1,6 +1,7 @@
 import { MINIMUM_TOOL_VERSIONS, TOOLCHAIN_IMAGE } from '../config/compilerConfig.js'
 import { runHostProcess, runTool } from '../utils/processRunner.js'
 import { AppError } from '../utils/appError.js'
+import { environment } from '../config/environment.js'
 
 let availabilityCache = null
 let cacheExpiresAt = 0
@@ -37,26 +38,32 @@ async function checkAvailability() {
     java: compilerStatus({ exitCode: 127 }, 'java'),
     clang: compilerStatus({ exitCode: 127 }, 'clang'),
     clangpp: compilerStatus({ exitCode: 127 }, 'clangpp'),
+    // wasi-sdk Clang: builds C/C++ for execution in the browser (EXECUTION_PROVIDER=browser).
+    wasiClang: compilerStatus({ exitCode: 127 }, 'wasiClang'),
     error: null,
   }
 
   try {
-    const daemon = await runHostProcess(['info', '--format', '{{.ServerVersion}}'], {
-      timeoutMs: 3_000,
-      maxOutputBytes: 4_096,
-    })
-    if (daemon.exitCode !== 0) {
-      empty.error = commandText(daemon) || 'Docker daemon is unavailable.'
-      return empty
-    }
+    // docker mode: compilers live in the local toolchain image, so the daemon and image must exist.
+    // native mode: compilers are installed in this server's own image; there is nothing else to check.
+    if (environment.toolchainMode === 'docker') {
+      const daemon = await runHostProcess(['info', '--format', '{{.ServerVersion}}'], {
+        timeoutMs: 3_000,
+        maxOutputBytes: 4_096,
+      })
+      if (daemon.exitCode !== 0) {
+        empty.error = commandText(daemon) || 'Docker daemon is unavailable.'
+        return empty
+      }
 
-    const image = await runHostProcess([
-      'image', 'inspect', '--format', '{{.Id}}', TOOLCHAIN_IMAGE,
-    ], { timeoutMs: 3_000, maxOutputBytes: 4_096 })
-    if (image.exitCode !== 0) {
-      empty.sandboxAvailable = true
-      empty.error = `Required local toolchain image "${TOOLCHAIN_IMAGE}" is not installed.`
-      return empty
+      const image = await runHostProcess([
+        'image', 'inspect', '--format', '{{.Id}}', TOOLCHAIN_IMAGE,
+      ], { timeoutMs: 3_000, maxOutputBytes: 4_096 })
+      if (image.exitCode !== 0) {
+        empty.sandboxAvailable = true
+        empty.error = `Required local toolchain image "${TOOLCHAIN_IMAGE}" is not installed.`
+        return empty
+      }
     }
 
     empty.sandboxAvailable = true
@@ -67,9 +74,10 @@ async function checkAvailability() {
       ['java', 'java', ['--version']],
       ['clang', 'clang', ['--version']],
       ['clangpp', 'clang++', ['--version']],
+      ['wasiClang', 'wasi-clang', ['--version']],
     ].map(async ([key, tool, args]) => {
       try {
-        const result = await runTool(tool, args, null, { timeoutMs: 4_000, maxOutputBytes: 8_192 })
+        const result = await runTool(tool, args, null, { timeoutMs: environment.toolProbeTimeoutMs, maxOutputBytes: 8_192 })
         empty[key] = compilerStatus(result, key)
       } catch {
         empty[key] = compilerStatus({ exitCode: 127 }, key)
@@ -93,7 +101,9 @@ export async function getToolchainAvailability({ refresh = false } = {}) {
     availabilityPromise = checkAvailability()
       .then((result) => {
         availabilityCache = result
-        cacheExpiresAt = Date.now() + 5_000
+        // Docker state can change at any time locally; an image's own compilers cannot,
+        // and re-probing them is expensive on a small shared CPU.
+        cacheExpiresAt = Date.now() + (environment.toolchainMode === 'native' && !result.error ? 300_000 : 5_000)
         return result
       })
       .finally(() => {
@@ -115,6 +125,19 @@ export async function requireCompiler(language) {
   if (!availability[toolKey].supported) {
     throw new AppError(503, 'UNSUPPORTED_COMPILER_VERSION',
       `${language.compiler} version ${availability[toolKey].version} is unsupported; major version ${availability[toolKey].minimumMajorVersion} or newer is required.`)
+  }
+  return availability
+}
+
+/** C/C++ browser builds need wasi-sdk; Java browser builds need javac. */
+export async function requireBrowserCompiler(language) {
+  const availability = await getToolchainAvailability()
+  const toolKey = language.id === 'java' ? 'javaCompiler' : 'wasiClang'
+  const status = availability[toolKey]
+  if (!availability.sandboxAvailable || !status.available || !status.supported) {
+    const name = toolKey === 'wasiClang' ? 'wasi-sdk Clang (WebAssembly)' : 'javac'
+    throw new AppError(503, 'COMPILER_UNAVAILABLE',
+      availability.error || `The ${name} compiler needed to build programs for the browser is not available.`)
   }
   return availability
 }

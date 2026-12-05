@@ -1,5 +1,5 @@
 # UniCompiler local setup check (Windows PowerShell 5.1+ / PowerShell 7).
-# Read-only: reports what is installed and running; changes nothing.
+# Local development only (not used by the online deployment). Read-only: reports what is installed and running; changes nothing.
 # Usage from the project root:
 #   powershell -ExecutionPolicy Bypass -File scripts\check-setup.ps1
 
@@ -14,15 +14,15 @@ function Write-Check($label, $passed, $detail) {
     if ($detail) { Write-Host "       $detail" }
 }
 
-# Node.js 20+
+# Node.js 22+
 $node = Get-Command node -ErrorAction SilentlyContinue
 if ($node) {
     $nodeVersion = (& node --version)
     $major = [int]($nodeVersion.TrimStart('v').Split('.')[0])
-    Write-Check "Node.js $nodeVersion" ($major -ge 20) $(if ($major -lt 20) { 'Node.js 20 or newer is required.' })
-    if ($major -lt 20) { $ok = $false }
+    Write-Check "Node.js $nodeVersion" ($major -ge 22) $(if ($major -lt 22) { 'Node.js 22 or newer is required.' })
+    if ($major -lt 22) { $ok = $false }
 } else {
-    Write-Check 'Node.js' $false 'Install Node.js 20 LTS or newer from https://nodejs.org'
+    Write-Check 'Node.js' $false 'Install Node.js 22 LTS or newer from https://nodejs.org'
     $ok = $false
 }
 

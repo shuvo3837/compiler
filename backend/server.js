@@ -10,6 +10,7 @@ import healthRoutes from './routes/healthRoutes.js'
 import runRoutes from './routes/runRoutes.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { cleanupExpiredArtifacts } from './services/artifactService.js'
+import { judge0Configured } from './services/judge0Service.js'
 import { cleanupExpiredWorkspaces, initializeWorkspaceRoot } from './services/workspaceService.js'
 import { scheduleCleanup } from './utils/cleanup.js'
 
@@ -49,23 +50,71 @@ export function createApp() {
   return app
 }
 
+function logConfiguration() {
+  const { production, toolchainMode, executionProvider, corsOrigins, judge0, workspaceRoot } = environment
+  console.log(`Mode: ${environment.nodeEnvironment}; toolchain: ${toolchainMode}; execution: ${executionProvider}`)
+  console.log(`Allowed browser origins: ${corsOrigins.length ? corsOrigins.join(', ') : '(none)'}`)
+  console.log(`Workspaces: ${workspaceRoot}`)
+  if (executionProvider === 'judge0') {
+    // Never log the key itself.
+    console.log(`Judge0: ${judge0Configured() ? judge0.apiUrl : '(JUDGE0_API_URL not set)'}; key ${judge0.apiKey ? 'set' : 'not set'}`)
+  }
+  if (executionProvider === 'browser') {
+    const { timeLimitMs, maxOutputBytes, memoryLimitMb } = environment.browserExecution
+    console.log(`Browser execution: programs are compiled here and run in visitors' browsers (limits: ${timeLimitMs} ms, ${maxOutputBytes} bytes of output, ${memoryLimitMb} MiB); wasi-sdk: ${environment.wasiSdkPath}`)
+  }
+  console.log(`Compiler time limits: compile ${environment.compileTimeoutMs} ms, analysis ${environment.analysisTimeoutMs} ms, tool check ${environment.toolProbeTimeoutMs} ms`)
+  if (production && !corsOrigins.length) {
+    console.warn('WARNING: no FRONTEND_URL/CORS_ORIGINS configured; browsers cannot call this API.')
+  }
+  if (executionProvider === 'judge0' && !judge0Configured()) {
+    console.warn('WARNING: EXECUTION_PROVIDER=judge0 but JUDGE0_API_URL is not set; /api/run will return 503.')
+  }
+  if (production && executionProvider === 'docker') {
+    console.warn('WARNING: EXECUTION_PROVIDER=docker needs a local Docker daemon; use browser (or judge0) in the cloud.')
+  }
+}
+
 export async function startServer() {
   await initializeWorkspaceRoot()
   const stopCleanup = scheduleCleanup(async () => {
     await cleanupExpiredArtifacts()
     await cleanupExpiredWorkspaces()
   }, 60_000)
-  const server = createApp().listen(environment.port, '127.0.0.1', () => {
-    console.log(`UniCompiler backend listening at http://127.0.0.1:${environment.port}`)
+  const server = createApp()
+  return new Promise((resolve, reject) => {
+    const listener = server.listen(environment.port, environment.host)
+    listener.once('error', (error) => {
+      stopCleanup()
+      reject(error.code === 'EADDRINUSE'
+        ? new Error(`Port ${environment.port} on ${environment.host} is already in use.`)
+        : error)
+    })
+    listener.once('listening', () => {
+      console.log(`UniCompiler backend listening at http://${environment.host}:${environment.port}`)
+      logConfiguration()
+      resolve(listener)
+    })
+    listener.once('close', stopCleanup)
   })
-  server.once('close', stopCleanup)
-  return server
 }
 
 const invokedPath = process.argv[1]
 if (invokedPath && fileURLToPath(import.meta.url) === path.resolve(invokedPath)) {
-  startServer().catch((error) => {
+  startServer().then((server) => {
+    // Railway (and other platforms) stop containers with SIGTERM: finish in-flight requests first.
+    const shutdown = (signal) => {
+      console.log(`${signal} received; closing the server.`)
+      server.close(() => process.exit(0))
+      setTimeout(() => process.exit(0), 10_000).unref()
+    }
+    process.once('SIGTERM', () => shutdown('SIGTERM'))
+    process.once('SIGINT', () => shutdown('SIGINT'))
+  }).catch((error) => {
     console.error('Unable to start UniCompiler backend:', error.message)
-    process.exitCode = 1
+    process.exit(1)
+  })
+  process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection:', reason)
   })
 }

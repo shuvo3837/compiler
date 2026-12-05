@@ -8,12 +8,28 @@ A browser-based C, C++ and Java coding environment. Write code, click **Run code
 | `backend/` | Express API and execution engine ([backend/README.md](backend/README.md)) |
 | `mini-compiler/` | Separate Flex/Bison academic module |
 | `test-projects/` | Sample source programs |
-| `scripts/` | Setup and utility scripts |
-| `docs/` | Project documentation |
+| `compiler-outputs/` | Local scratch output (contents ignored by git) |
+| `scripts/` | Setup and utility scripts (`check-setup.ps1` checks the local Windows setup) |
+| `docs/` | Project documentation, including the [zero-cost deployment guide](docs/ZERO_COST_DEPLOYMENT.md) and the [Railway + Judge0 guide](docs/CLOUD_DEPLOYMENT_GUIDE.md) |
 
 There is intentionally no root `package.json`: the frontend and backend each have their own.
 
 ## How it fits together
+
+**Online, zero cost (planned production):** no part of it runs on your PC, and programs run in the visitor's browser. See [docs/ZERO_COST_DEPLOYMENT.md](docs/ZERO_COST_DEPLOYMENT.md).
+
+```text
+Browser ──> Vercel Hobby (frontend/, static site)
+   │  └── runs the program: C/C++ as WebAssembly, Java on CheerpJ (in Web Workers)
+   │
+   └── API calls ──> Render free (backend/, Docker image)
+                        ├── compiler analysis: gcc, g++, clang, javac, javap inside the container
+                        └── Run code: compiles only (wasi-sdk Clang -> WebAssembly, javac -> JAR)
+```
+
+An alternative that runs programs on a Judge0 service (not free) is described in [docs/CLOUD_DEPLOYMENT_GUIDE.md](docs/CLOUD_DEPLOYMENT_GUIDE.md).
+
+**Local development** (this README):
 
 ```text
 Browser ──> http://localhost:5173  (Vite dev server, frontend/)
@@ -24,7 +40,7 @@ Browser ──> http://localhost:5173  (Vite dev server, frontend/)
                                            (gcc, g++, clang, javac, java, javap)
 ```
 
-The compilers are **not** installed on Windows itself. The backend runs every compile and every program inside a locally built Docker image. That means Docker Desktop must be running before code can compile. Without Docker, the website still works, but Run code reports that the toolchain is unavailable.
+Locally, the compilers are **not** installed on Windows itself. The backend runs every compile and every program inside a locally built Docker image, so Docker Desktop must be running before code can compile. Without Docker, the website still works, but Run code reports that the toolchain is unavailable. Docker Desktop is needed only for local development, not for the online deployment.
 
 ## Windows setup (one time)
 
@@ -32,7 +48,7 @@ The compilers are **not** installed on Windows itself. The backend runs every co
 
 | Tool | Why | How to check |
 |---|---|---|
-| Node.js 20 LTS or newer | Runs the frontend and backend | `node --version` |
+| Node.js 22 LTS or newer | Runs the frontend and backend | `node --version` |
 | WSL 2 | Docker Desktop needs it (required on Windows Home) | `wsl --status` |
 | Docker Desktop | Runs the compiler toolchain | `docker info` |
 
@@ -130,7 +146,7 @@ The backend test suite also compiles and runs C, C++ and Java programs when Dock
 | Frontend (production preview) | <http://localhost:4173> | `npm run build` then `npm run preview` |
 | Backend API | <http://127.0.0.1:3001> | Listens on loopback only |
 
-The backend accepts browser requests only from the origins in `CORS_ORIGINS` (`backend/.env`). The default list covers both `localhost` and `127.0.0.1` on ports 5173 and 4173. If you change a port, update `CORS_ORIGINS`, plus `VITE_API_URL` in `frontend/.env` if the backend address changes.
+The backend accepts browser requests only from the origins in `CORS_ORIGINS` (`backend/.env`). The default list covers both `localhost` and `127.0.0.1` on ports 5173 and 4173. If you change a port, update `CORS_ORIGINS`, plus `VITE_API_BASE_URL` in `frontend/.env` if the backend address changes.
 
 ## Troubleshooting
 
@@ -145,8 +161,10 @@ The backend accepts browser requests only from the origins in `CORS_ORIGINS` (`b
 
 ## Deployment
 
-To put the site online (frontend on Vercel, backend on your own Linux server with Docker), see [docs/deployment.md](docs/deployment.md). Vercel cannot host the backend because it provides no Docker and no compilers.
+To put the site online for $0 (frontend on Vercel Hobby, backend on Render free, programs run in the visitor's browser), follow [docs/ZERO_COST_DEPLOYMENT.md](docs/ZERO_COST_DEPLOYMENT.md). It also lists the measured free-tier performance and every known limitation. The Railway + Judge0 alternative is in [docs/CLOUD_DEPLOYMENT_GUIDE.md](docs/CLOUD_DEPLOYMENT_GUIDE.md). An older alternative, a backend on your own Linux VPS, is described in [docs/deployment.md](docs/deployment.md).
 
 ## Security note
 
-Programs run in Docker containers with no network, a read-only root filesystem, dropped capabilities and CPU/memory/time limits. This is suitable for local, single-user use. It is **not** a hardened sandbox: do not expose the backend to the internet. See [backend/README.md](backend/README.md#security-model-and-limitations).
+**Locally**, programs run in Docker containers with no network, a read-only root filesystem, dropped capabilities and CPU/memory/time limits. That suits local, single-user use, but it is **not** a hardened sandbox: do not expose a local backend to the internet.
+
+**Online**, the public backend never runs user programs. With the zero-cost setup the visitor's browser runs them in a Web Worker; with the alternative setup Judge0 does. The compilers used for analysis run as a separate unprivileged user with resource limits. See [backend/README.md](backend/README.md#security-model-and-limitations).

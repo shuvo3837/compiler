@@ -1,9 +1,10 @@
 import { PROCESS_LIMITS } from '../config/compilerConfig.js'
 import { AppError } from '../utils/appError.js'
+import { environment } from '../config/environment.js'
 
 const requestsByAddress = new Map()
 const WINDOW_MS = 60_000
-const MAX_REQUESTS_PER_WINDOW = 20
+const MAX_REQUESTS_PER_WINDOW = environment.rateLimitPerMinute
 let activeRequests = 0
 
 export function rateLimiter(req, res, next) {
