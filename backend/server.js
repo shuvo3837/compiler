@@ -16,6 +16,7 @@ import { scheduleCleanup } from './utils/cleanup.js'
 export function createApp() {
   const app = express()
   app.disable('x-powered-by')
+  app.set('trust proxy', environment.trustProxy)
   app.use((req, res, next) => {
     const origin = req.get('origin')
     if (origin && !environment.corsOrigins.includes(origin)) {

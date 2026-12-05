@@ -1,4 +1,9 @@
-const CLANG_TOKEN = /(?:^|\r?\n)([A-Za-z_][A-Za-z_0-9]*)\s+([\s\S]*?)\s+(?:\[[^\r\n]*?\]\s+)+Loc=<[^<>]*?:(\d+):(\d+)>/g
+// One `clang -Xclang -dump-raw-tokens` entry:
+//   <kind> '<lexeme>'<TAB>[ optional flags such as [StartOfLine]]<TAB>Loc=<file:line:col>
+// The flags are often absent, and the lexeme may contain newlines (block
+// comments, whitespace runs, line splices), so an entry ends only at a
+// `Loc=<...>` that closes its line.
+const CLANG_TOKEN = /(?:^|\r?\n)([A-Za-z_][A-Za-z_0-9]*) '([\s\S]*?)'[ \t]+(?:\[[^\]\r\n]*\][ \t]*)*Loc=<[^<>\r\n]*:(\d+):(\d+)>(?=\r?\n|$)/g
 const JAVA_KEYWORDS = new Set([
   'abstract', 'assert', 'boolean', 'break', 'byte', 'case', 'catch', 'char', 'class',
   'const', 'continue', 'default', 'do', 'double', 'else', 'enum', 'extends', 'final',
@@ -14,16 +19,21 @@ const JAVA_KEYWORDS = new Set([
 export function parseClangTokens(rawOutput) {
   const tokens = []
   for (const match of rawOutput.matchAll(CLANG_TOKEN)) {
-    const encodedLexeme = match[2]
     tokens.push({
       type: match[1],
-      lexeme: encodedLexeme.startsWith("'") && encodedLexeme.endsWith("'")
-        ? encodedLexeme.slice(1, -1) : encodedLexeme,
+      lexeme: match[2],
       line: Number(match[3]),
       column: Number(match[4]),
     })
   }
   return tokens
+}
+
+// In raw mode Clang keeps whitespace and reports each run as an `unknown`
+// token. Those are not lexical errors; an `unknown` token with visible
+// characters (for example a stray `@`) is.
+export function isClangWhitespace(token) {
+  return token.type === 'unknown' && /^\s+$/.test(token.lexeme)
 }
 
 export function formatTokens(tokens) {

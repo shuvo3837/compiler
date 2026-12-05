@@ -5,7 +5,7 @@ import { detectLanguage } from '../services/languageDetector.js'
 import { compileAndRun } from '../services/executionService.js'
 import { analyzeJava } from '../compiler-analysis/adapters/javaAdapter.js'
 import { analyzeJavaLexically } from '../compiler-analysis/lexical/lexicalAnalyzer.js'
-import { formatTokens, parseClangTokens } from '../compiler-analysis/lexical/tokenFormatter.js'
+import { formatTokens, isClangWhitespace, parseClangTokens } from '../compiler-analysis/lexical/tokenFormatter.js'
 import {
   formatGccDiagnostics,
   formatJavacDiagnostics,
@@ -13,7 +13,7 @@ import {
 } from '../compiler-analysis/semantic/diagnosticFormatter.js'
 import { extractClangAst } from '../compiler-analysis/syntax/astExtractor.js'
 import { MINIMUM_TOOL_VERSIONS } from '../config/compilerConfig.js'
-import { DEFAULT_CORS_ORIGINS, environment, parseCorsOrigins } from '../config/environment.js'
+import { DEFAULT_CORS_ORIGINS, environment, parseCorsOrigins, parseTrustProxy } from '../config/environment.js'
 import { parseMajorVersion } from '../services/toolchainService.js'
 
 let server
@@ -80,6 +80,33 @@ test('Clang token formatting preserves actual compiler lexemes and locations', (
     { type: 'string_literal', lexeme: '"first\nsecond"', line: 5, column: 1 },
   ])
   assert.match(formatTokens(tokens), /4\t2\traw_identifier\t"main"/)
+})
+
+test('Clang raw tokens parse without flags, keep multi-line lexemes, and separate whitespace', () => {
+  // Captured from clang 14 `-Xclang -dump-raw-tokens` (Debian bookworm toolchain image).
+  const raw = [
+    "comment '/* multi\n   line */'\t [StartOfLine]\tLoc=</w/edge.c:1:1>",
+    "unknown '\n'\t\tLoc=</w/edge.c:2:11>",
+    "raw_identifier 'int'\t [StartOfLine]\tLoc=</w/edge.c:4:1>",
+    "unknown ' '\t\tLoc=</w/edge.c:4:4>",
+    "l_paren '('\t\tLoc=</w/edge.c:4:9>",
+    "string_literal '\"a b\"'\t\tLoc=</w/edge.c:6:13>",
+    "unknown '\n  '\t\tLoc=</w/edge.c:6:19>",
+    "unknown '@'\t\tLoc=</w/edge.c:7:13>",
+  ].join('\n')
+  const tokens = parseClangTokens(raw)
+  assert.deepEqual(tokens.map((token) => [token.type, token.lexeme, token.line, token.column]), [
+    ['comment', '/* multi\n   line */', 1, 1],
+    ['unknown', '\n', 2, 11],
+    ['raw_identifier', 'int', 4, 1],
+    ['unknown', ' ', 4, 4],
+    ['l_paren', '(', 4, 9],
+    ['string_literal', '"a b"', 6, 13],
+    ['unknown', '\n  ', 6, 19],
+    ['unknown', '@', 7, 13],
+  ])
+  assert.deepEqual(tokens.filter(isClangWhitespace).map((token) => token.column), [11, 4, 19])
+  assert.equal(isClangWhitespace({ type: 'unknown', lexeme: '@' }), false)
 })
 
 test('Java lexer is explicitly approximate and reports lexical failures', async () => {
@@ -159,6 +186,15 @@ test('CORS defaults accept both loopback names for the frontend dev and preview 
   }
   assert.deepEqual(parseCorsOrigins(''), [...DEFAULT_CORS_ORIGINS])
   assert.deepEqual(parseCorsOrigins(' http://a.test/ , ,http://b.test '), ['http://a.test', 'http://b.test'])
+})
+
+test('TRUST_PROXY is off by default and refuses the unsafe "true" value', () => {
+  assert.equal(parseTrustProxy(undefined), false)
+  assert.equal(parseTrustProxy(''), false)
+  assert.equal(parseTrustProxy('false'), false)
+  assert.equal(parseTrustProxy(' loopback '), 'loopback')
+  assert.equal(parseTrustProxy('1'), 1)
+  assert.throws(() => parseTrustProxy('true'), /loopback/)
 })
 
 test('configured frontend origins pass CORS preflight and unknown origins are refused', async () => {

@@ -143,6 +143,10 @@ The backend accepts browser requests only from the origins in `CORS_ORIGINS` (`b
 | `npm run dev` fails with `Port 5173 is already in use` | Another dev server is still running. Close it, or find it with `Get-NetTCPConnection -LocalPort 5173` and stop that process. |
 | Blank page after editing code | Open the browser console (F12). Page errors are caught by an error boundary and shown as **"This page could not be displayed"**, not a blank screen. |
 
+## Deployment
+
+To put the site online (frontend on Vercel, backend on your own Linux server with Docker), see [docs/deployment.md](docs/deployment.md). Vercel cannot host the backend because it provides no Docker and no compilers.
+
 ## Security note
 
 Programs run in Docker containers with no network, a read-only root filesystem, dropped capabilities and CPU/memory/time limits. This is suitable for local, single-user use. It is **not** a hardened sandbox: do not expose the backend to the internet. See [backend/README.md](backend/README.md#security-model-and-limitations).

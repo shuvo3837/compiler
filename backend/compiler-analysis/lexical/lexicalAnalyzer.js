@@ -1,7 +1,13 @@
 import { PROCESS_LIMITS } from '../../config/compilerConfig.js'
 import { runTool } from '../../utils/processRunner.js'
 import { phaseResult, unavailablePhase } from '../phaseResult.js'
-import { formatApproximateJavaTokens, formatTokens, javaTokenType, parseClangTokens } from './tokenFormatter.js'
+import {
+  formatApproximateJavaTokens,
+  formatTokens,
+  isClangWhitespace,
+  javaTokenType,
+  parseClangTokens,
+} from './tokenFormatter.js'
 
 const MAX_JAVA_TOKENS = 8_000
 const CLANG_LEXICAL_ERROR = /(?:stray .* in program|invalid preprocessing directive|missing terminating|unterminated|invalid digit|invalid suffix|invalid universal character)/i
@@ -39,7 +45,9 @@ export async function analyzeNativeLexically({ language, compiler, frontend, wor
     })
   }
   const raw = `${result.stdout}${result.stderr}`
-  const tokens = parseClangTokens(raw)
+  const rawTokens = parseClangTokens(raw)
+  const tokens = rawTokens.filter((token) => !isClangWhitespace(token))
+  const whitespaceRuns = rawTokens.length - tokens.length
   const lexicalErrors = raw.split(/\r?\n/)
     .filter((line) => /error:/i.test(line) && CLANG_LEXICAL_ERROR.test(line))
   lexicalErrors.push(...tokens
@@ -53,12 +61,13 @@ export async function analyzeNativeLexically({ language, compiler, frontend, wor
     status,
     tool: `${frontend} raw lexer (-Xclang -dump-raw-tokens)`,
     summary: status === 'completed'
-      ? `Extracted ${tokens.length} compiler lexer tokens.`
+      ? `Extracted ${tokens.length} compiler lexer tokens (${whitespaceRuns} whitespace runs omitted).`
       : status === 'failed'
         ? 'The compiler lexer reported lexical errors.'
         : 'The compiler did not emit a recognizable raw-token stream.',
     data: {
       tokenCount: tokens.length,
+      whitespaceRunsOmitted: whitespaceRuns,
       tokens,
       compiler: result.exitCode === 0 ? compiler : frontend,
       rawDiagnostics: lexicalErrors,
