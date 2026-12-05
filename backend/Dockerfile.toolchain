@@ -1,0 +1,18 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        clang \
+        gcc \
+        g++ \
+        openjdk-17-jdk-headless \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 compiler \
+    && useradd --system --uid 10001 --gid compiler --home-dir /nonexistent \
+        --shell /usr/sbin/nologin compiler \
+    && install -d --owner=compiler --group=compiler /workspace
+
+ENV LANG=C.UTF-8
+WORKDIR /workspace
+USER 10001:10001

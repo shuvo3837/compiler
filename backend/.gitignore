@@ -1,0 +1,4 @@
+node_modules/
+.env
+.workspaces/
+npm-debug.log*

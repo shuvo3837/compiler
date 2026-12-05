@@ -1,0 +1,17 @@
+// Valid Mini Language sample program
+int a = 10;
+int b = 20;
+float avg = (a + b) / 2.0;
+bool flag = true;
+
+if (avg > 10.0 && flag) {
+    int bonus = 5;
+    a = a + bonus;
+    print(a);
+} else {
+    print(b);
+}
+
+while (a > 0) {
+    a = a - 5;
+}

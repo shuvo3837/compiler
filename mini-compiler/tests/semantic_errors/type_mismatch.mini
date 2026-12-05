@@ -1,0 +1,4 @@
+int count = 10;
+bool isReady = true;
+count = isReady + 5;
+print(undeclaredVar);
