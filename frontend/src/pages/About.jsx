@@ -7,7 +7,6 @@ export default function About() {
         <section><h2>Objectives</h2><ul><li>Provide a clean browser-based code workspace</li><li>Make compiler phases understandable</li><li>Keep frontend and compiler responsibilities separate</li></ul></section>
       </div>
       <section className="tech-section"><h2>Technology stack</h2><div className="tech-list"><span>React</span><span>Vite</span><span>JavaScript</span><span>Monaco Editor</span><span>React Router</span><span>Axios</span></div></section>
-      <section className="team-section"><h2>Project team</h2><div className="team-placeholder"><b>Team members</b><p>Names and roles can be added here by the project team.</p></div></section>
     </div>
   )
 }
