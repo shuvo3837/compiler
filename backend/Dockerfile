@@ -69,5 +69,10 @@ ENV NODE_ENV=production \
     TOOL_PROBE_TIMEOUT_MS=30000 \
     TRUST_PROXY=1
 
+# The live site is allowed by default, even if FRONTEND_URL on the host still
+# names an old address. FRONTEND_URL is added to this list; setting
+# CORS_ORIGINS on the host replaces this default.
+ENV CORS_ORIGINS=https://codecompilex-app.vercel.app
+
 EXPOSE 8080
 CMD ["node", "server.js"]
